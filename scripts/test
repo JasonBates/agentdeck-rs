@@ -1,0 +1,17 @@
+#!/bin/bash
+# The macOS checks. GitHub runs the same ones on Linux and Windows (.github/workflows/ci.yml).
+# Run it directly, or run `mac-check` to test a commit in a clean copy.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-targets --all-features --locked
+node --test Tests/UI/test_auth_transport.mjs Tests/UI/test_setup_hints.mjs
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s Evals/local-models -p 'test_*.py'
+target="$(rustc -vV | sed -n 's/^host: //p')"
+cargo build --locked --release --target "$target" --bin agentdeck
+bash release/tests/install-uninstall.sh
+bash release/tests/service-unix.sh
+out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
+bash release/package-unix.sh --binary "target/$target/release/agentdeck" --target "$target" --output-dir "$out"
+bash release/tests/archive-layout.sh "$out/agentdeck-$target.tar.gz" "$target"

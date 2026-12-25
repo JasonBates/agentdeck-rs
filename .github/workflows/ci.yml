@@ -43,12 +43,7 @@ jobs:
           - os: ubuntu-latest
             toolchain: stable
             target: x86_64-unknown-linux-gnu
-          - os: macos-15-intel
-            toolchain: stable
-            target: x86_64-apple-darwin
-          - os: macos-26
-            toolchain: stable
-            target: aarch64-apple-darwin
+          # macOS is checked on a local Mac with scripts/test; GitHub's macOS runners are too scarce
           - os: windows-latest
             toolchain: stable
             target: x86_64-pc-windows-msvc
